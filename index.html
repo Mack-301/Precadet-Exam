@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคลังข้อสอบและแบบทดสอบเตรียมทหาร (นตท.) 4 เหล่าทัพ</title>
+    <!-- นำเข้า Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้าฟอนต์ Sarabun และ Prompt จาก Google Fonts เพื่อความอ่านง่ายและเป็นทางการ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- นำเข้า Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#162447',
+                            900: '#0F172A',
+                            950: '#090D16',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#D4AF37',
+                            600: '#B49020',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #F1F5F9;
+            color: #1E293B;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* ตกแต่ง Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ส่วนหัวเว็บ (Navbar) -->
+    <header class="bg-navy-900 text-white shadow-lg border-b-4 border-gold-500 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="confirmReturnHome()">
+                <!-- ตราสัญลักษณ์จำลองสไตล์โรงเรียนเตรียมทหาร -->
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-inner border-2 border-white/20 shrink-0">
+                    <i data-lucide="shield" class="w-6 h-6 sm:w-7 sm:h-7 text-navy-950 fill-navy-950/20"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-wide text-white leading-tight">
+                        ระบบจำลองการสอบเข้า <span class="text-gold-400">นักเรียนเตรียมทหาร</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-light">
+                        ครบ 4 เหล่าทัพ (ทบ. • ทร. • ทอ. • ตร.) | พร้อมเฉลยวิธีทำละเอียด
+                    </p>
+                </div>
+            </div>
+            
+            <div id="header-actions" class="hidden sm:flex items-center space-x-2">
+                <button onclick="confirmReturnHome()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition flex items-center gap-1.5 border border-slate-700">
+                    <i data-lucide="home" class="w-4 h-4 text-gold-400"></i>
+                    หน้าหลัก
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- พื้นที่แสดงเนื้อหาหลัก (Main Content) -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+        
+        <!-- ==================== 1. หน้าเลือกวิชา (HOME VIEW) ==================== -->
+        <section id="view-home" class="fade-in space-y-8">
+            <!-- แบนเนอร์ต้อนรับ -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-700">
+                <div class="relative z-10 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-400 text-xs sm:text-sm font-medium mb-3">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        คลังข้อสอบแนวข้อสอบจริง (ระดับ ม.ต้น - ม.4)
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-3 leading-snug">
+                        เตรียมความพร้อมสู่รั้วจักรดาว <br class="hidden sm:inline">ทดสอบความรู้ครบทั้ง 5 รายวิชาหลัก
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                        คัดสรรแนวข้อสอบคัดเลือกบุคคลพลเรือนเข้าเป็นนักเรียนเตรียมทหาร ครอบคลุมเนื้อหาสำคัญทั้งคณิตศาสตร์ วิทยาศาสตร์ ภาษาอังกฤษ ภาษาไทย และสังคมศึกษา พร้อมระบบจับเวลาและเฉลยอธิบายวิธีทำทีละขั้นตอน
+                    </p>
+                    <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-slate-200">
+                        <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg"><i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i> กองทัพบก (จปร.)</span>
+                        <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg"><i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i> กองทัพเรือ (นนร.)</span>
+                        <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg"><i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i> กองทัพอากาศ (นนอ.)</span>
+                        <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg"><i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i> สำนักงานตำรวจแห่งชาติ (นรต.)</span>
+                    </div>
+                </div>
+                <!-- ลวดลายตกแต่งพื้นหลัง -->
+                <div class="hidden lg:block absolute right-8 top-1/2 -translate-y-1/2 opacity-10">
+                    <i data-lucide="compass" class="w-56 h-56 text-gold-400"></i>
+                </div>
+            </div>
+
+            <!-- หัวข้อเลือกรายวิชา -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+                        <span class="w-2 h-7 bg-gold-500 rounded-full inline-block"></span>
+                        เลือกรายวิชาที่ต้องการทดสอบ
+                    </h3>
+                    <span class="text-sm text-slate-500 font-medium">ทั้งหมด 5 วิชา (25 ข้อ)</span>
+                </div>
+
+                <!-- กริดแสดงการ์ดรายวิชา -->
+                <div id="subject-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- การ์ดวิชาจะถูกสร้างด้วย JavaScript -->
+                </div>
+            </div>
+
+            <!-- ส่วนแนะนำแหล่งรวบรวมข้อสอบเก่าเพิ่มเติมบนอินเทอร์เน็ต -->
+            <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200">
+                <div class="flex items-center gap-2.5 mb-4 border-b border-slate-100 pb-3">
+                    <div class="p-2 bg-navy-900 text-gold-400 rounded-lg">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">แหล่งรวบรวมข้อสอบเก่าเตรียมทหารเพิ่มเติมบนอินเทอร์เน็ต</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">ช่องทางสำหรับค้นคว้าแนวข้อสอบย้อนหลังและระเบียบการรับสมัครอย่างเป็นทางการ</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-gold-500 transition">
+                        <div class="font-bold text-navy-900 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="globe" class="w-4 h-4 text-blue-700"></i>
+                            เว็บไซต์โรงเรียนนายร้อยฯ
+                        </div>
+                        <p class="text-slate-600 text-xs leading-relaxed">
+                            เว็บไซต์รับสมัครของ จปร. (crma.ac.th), นนร. (rtna.ac.th), นนอ. (nkrafa.ac.th) และ นรต. (rpca.ac.th) มักมีตัวอย่างแนวข้อสอบและระเบียบการให้ดาวน์โหลดฟรี
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-gold-500 transition">
+                        <div class="font-bold text-navy-900 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="youtube" class="w-4 h-4 text-red-600"></i>
+                            ช่อง YouTube ติวเตรียมทหาร
+                        </div>
+                        <p class="text-slate-600 text-xs leading-relaxed">
+                            ค้นหาคำว่า <span class="font-semibold text-slate-800">"เฉลยข้อสอบเตรียมทหาร ย้อนหลัง"</span> จะพบคลิปติวฟรีจากสถาบันกวดวิชาชั้นนำที่เฉลยข้อสอบจริงปีเก่าๆ อย่างละเอียด
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-gold-500 transition">
+                        <div class="font-bold text-navy-900 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="file-text" class="w-4 h-4 text-emerald-700"></i>
+                            คลังข้อสอบ สสวท. / O-NET
+                        </div>
+                        <p class="text-slate-600 text-xs leading-relaxed">
+                            เนื้อหาคณิตฯ และวิทย์ฯ เตรียมทหารอิงหลักสูตร ม.ต้น และ ม.4 สามารถฝึกทำข้อสอบแข่งขัน สสวท. ม.ต้น และข้อสอบเข้า ม.4 โรงเรียนดังเพื่อเพิ่มทักษะได้
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-gold-500 transition">
+                        <div class="font-bold text-navy-900 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-4 h-4 text-amber-600"></i>
+                            กลุ่ม Facebook เตรียมทหาร
+                        </div>
+                        <p class="text-slate-600 text-xs leading-relaxed">
+                            กลุ่มแบ่งปันแนวข้อสอบเตรียมทหาร 4 เหล่าทัพ มีรุ่นพี่นักเรียนเตรียมทหารและติวเตอร์คอยอัปเดตไฟล์ PDF ข้อสอบเก่าและข่าวสารการเปิดรับสมัคร
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. หน้าทำข้อสอบ (QUIZ VIEW) ==================== -->
+        <section id="view-quiz" class="hidden fade-in">
+            <!-- แถบสถานะด้านบนของการสอบ -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="quiz-subject-icon" class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
+                            <!-- ไอคอนวิชา -->
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-gold-600">กำลังทำแบบทดสอบ</span>
+                            <h2 id="quiz-subject-title" class="text-lg sm:text-xl font-bold text-navy-900">ชื่อวิชา</h2>
+                        </div>
+                    </div>
+
+                    <!-- ตัวจับเวลา -->
+                    <div class="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200">
+                        <i data-lucide="clock" class="w-5 h-5 text-navy-800 animate-pulse"></i>
+                        <div>
+                            <div class="text-[10px] text-slate-500 font-medium leading-none">เวลาที่ใช้ไป</div>
+                            <div id="quiz-timer" class="text-base sm:text-lg font-bold font-heading text-navy-900">00:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แถบแสดงความคืบหน้า (Progress Bar) -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-medium text-slate-600">
+                        <span id="quiz-progress-text">ข้อที่ 1 จาก 5</span>
+                        <span id="quiz-answered-count">ตอบแล้ว 0 / 5 ข้อ</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-navy-800 to-gold-500 h-2.5 rounded-full transition-all duration-300" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- พื้นที่โจทย์และตารางนำทาง -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- กล่องแสดงคำถามและตัวเลือก (8 คอลัมน์) -->
+                <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col justify-between min-h-[400px]">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span id="question-badge" class="px-3 py-1 rounded-lg bg-navy-900 text-white text-xs sm:text-sm font-bold">
+                                ข้อที่ 1
+                            </span>
+                            <span id="question-topic" class="text-xs sm:text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-lg">
+                                หัวข้อ: พีชคณิต
+                            </span>
+                        </div>
+
+                        <!-- เนื้อหาโจทย์ -->
+                        <div id="question-text" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed mb-6 whitespace-pre-line">
+                            <!-- โจทย์จะแสดงที่นี่ -->
+                        </div>
+
+                        <!-- รายการตัวเลือก -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- ตัวเลือกจะแสดงที่นี่ -->
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มควบคุม ย้อนกลับ / ถัดไป / ส่งข้อสอบ -->
+                    <div class="flex items-center justify-between pt-6 mt-8 border-t border-slate-100">
+                        <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            ข้อก่อนหน้า
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-medium text-sm flex items-center gap-1.5 transition shadow-sm">
+                                ข้อถัดไป
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button id="btn-submit" onclick="openSubmitModal()" class="hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-600 text-navy-950 font-bold text-sm flex items-center gap-1.5 transition shadow-md">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                ส่งคำตอบและดูเฉลย
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แผงควบคุมด้านขวา: ตารางนำทางข้อสอบ (4 คอลัมน์) -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-navy-900 text-base mb-3 flex items-center gap-2">
+                            <i data-lucide="grid" class="w-4 h-4 text-gold-600"></i>
+                            ตารางนำทางข้อสอบ
+                        </h3>
+                        <div id="question-navigator" class="grid grid-cols-5 gap-2.5 mb-4">
+                            <!-- ปุ่มหมายเลขข้อจะถูกสร้างที่นี่ -->
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-navy-900 inline-block"></span> ตอบแล้ว</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-gold-500 inline-block"></span> ข้อปัจจุบัน</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> ยังไม่ตอบ</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-sm border border-slate-800">
+                        <h4 class="font-bold text-gold-400 text-sm mb-2 flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                            คำแนะนำการทำข้อสอบ
+                        </h4>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            คุณสามารถกดข้ามไปทำข้อที่มั่นใจก่อนได้ โดยคลิกที่หมายเลขข้อในตารางนำทาง เมื่อทำครบแล้วกดปุ่ม "ส่งคำตอบ" เพื่อดูคะแนนและวิธีทำอย่างละเอียดทุกข้อ
+                        </p>
+                        <button onclick="openSubmitModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition border border-white/15">
+                            ส่งกระดาษคำตอบทันที
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. หน้าสรุปผลและเฉลยละเอียด (RESULT VIEW) ==================== -->
+        <section id="view-result" class="hidden fade-in space-y-8">
+            <!-- การ์ดสรุปคะแนน -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-900 to-navy-800 p-6 sm:p-8 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-400 text-xs font-semibold mb-2">
+                                <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                                ผลการทดสอบรายวิชา
+                            </div>
+                            <h2 id="result-subject-title" class="text-2xl sm:text-3xl font-bold mb-1">วิชาคณิตศาสตร์</h2>
+                            <p id="result-evaluation-text" class="text-slate-300 text-sm sm:text-base">
+                                ประเมินผล: ยอดเยี่ยม! คุณมีความพร้อมในระดับสูง
+                            </p>
+                        </div>
+
+                        <!-- กล่องตัวเลขสถิติ -->
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 bg-white/10 p-4 rounded-2xl border border-white/15 backdrop-blur-sm text-center">
+                            <div class="px-2">
+                                <div class="text-xs text-slate-300 mb-1">คะแนนที่ได้</div>
+                                <div id="result-score" class="text-2xl sm:text-3xl font-bold text-gold-400 font-heading">4 / 5</div>
+                            </div>
+                            <div class="px-2 border-x border-white/15">
+                                <div class="text-xs text-slate-300 mb-1">คิดเป็นร้อยละ</div>
+                                <div id="result-percent" class="text-2xl sm:text-3xl font-bold text-white font-heading">80%</div>
+                            </div>
+                            <div class="px-2">
+                                <div class="text-xs text-slate-300 mb-1">เวลาที่ใช้</div>
+                                <div id="result-time" class="text-xl sm:text-2xl font-bold text-emerald-400 font-heading mt-1">03:45</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ปุ่มดำเนินการต่อ -->
+                <div class="p-4 sm:px-8 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs sm:text-sm text-slate-600 font-medium">
+                        เลื่อนลงด้านล่างเพื่อศึกษา <strong class="text-navy-900">เฉลยและวิธีทำอย่างละเอียด</strong> ครบทั้ง 5 ข้อ
+                    </span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="retryCurrentSubject()" class="px-4 py-2 rounded-xl border-2 border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-white font-bold text-sm transition flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            ทำข้อสอบวิชานี้ใหม่
+                        </button>
+                        <button onclick="showHomeView()" class="px-5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm transition shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                            เลือกทำวิชาอื่นต่อ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ส่วนแสดงเฉลยละเอียดทีละข้อ -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold text-navy-900 flex items-center gap-2">
+                    <span class="w-2 h-7 bg-gold-500 rounded-full inline-block"></span>
+                    เฉลยคำตอบและวิธีทำอย่างละเอียด
+                </h3>
+
+                <div id="explanations-container" class="space-y-6">
+                    <!-- รายการเฉลยแต่ละข้อจะถูกสร้างที่นี่ -->
+                </div>
+            </div>
+
+            <!-- ปุ่มด้านล่างสุดหลังอ่านเฉลยจบ -->
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-4 pb-8">
+                <button onclick="retryCurrentSubject()" class="px-6 py-3 rounded-xl bg-white border-2 border-navy-900 text-navy-900 hover:bg-slate-100 font-bold text-sm sm:text-base transition flex items-center gap-2 shadow-sm">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    ทดสอบวิชานี้อีกครั้ง
+                </button>
+                <button onclick="showHomeView()" class="px-6 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm sm:text-base transition flex items-center gap-2 shadow-md">
+                    <i data-lucide="arrow-left" class="w-5 h-5 text-gold-400"></i>
+                    กลับหน้าหลักเพื่อเลือกวิชาอื่น
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-navy-950 text-slate-400 py-6 border-t border-slate-800 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shield" class="w-4 h-4 text-gold-500"></i>
+                <span>คลังข้อสอบเตรียมสอบเข้านักเรียนเตรียมทหาร (นตท.) - เพื่อการศึกษาและฝึกฝนตนเอง</span>
+            </div>
+            <div class="text-slate-500">
+                มุ่งมั่น มีวินัย ใฝ่คุณธรรม สู่รั้วโรงเรียนเตรียมทหาร
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL ยืนยันการส่งข้อสอบ / ออกจากหน้าสอบ ==================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-box" class="w-10 h-10 rounded-full bg-gold-500/20 text-gold-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="help-circle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-navy-900">ยืนยันการส่งคำตอบ</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">
+                คุณต้องการส่งคำตอบและตรวจคะแนนทันทีหรือไม่?
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+                    ยกเลิก
+                </button>
+                <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition shadow-sm">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT คลังข้อสอบและระบบทำงาน ==================== -->
+    <script>
+        // 1. คลังข้อสอบเตรียมทหาร 5 รายวิชาหลัก (วิชาละ 5 ข้อ รวม 25 ข้อ)
+        const examDatabase = [
+            {
+                id: 'math',
+                title: 'วิชาคณิตศาสตร์',
+                subtitle: 'พีชคณิต • ตรีโกณมิติ • เรขาคณิต • เลขยกกำลัง • ความน่าจะเป็น',
+                icon: 'calculator',
+                recommendedTime: '15 นาที',
+                difficulty: 'ระดับมาตรฐาน นตท.',
+                description: 'เน้นการแก้สมการพหุนาม อัตราส่วนตรีโกณมิติ สมบัติเลขยกกำลัง เรขาคณิตวิเคราะห์ และความน่าจะเป็น ซึ่งเป็นหัวข้อหลักที่ออกสอบทุกเหล่าทัพ',
+                questions: [
+                    {
+                        id: 1,
+                        topic: 'พีชคณิตและสมการพหุนาม',
+                        question: 'กำหนดให้ x + (1/x) = 4 จงหาค่าของ x³ + (1/x³) มีค่าเท่ากับข้อใด',
+                        options: [
+                            '48',
+                            '52',
+                            '60',
+                            '64'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. จากสูตรกำลังสามสมบูรณ์: (a + b)³ = a³ + b³ + 3ab(a + b)
+2. แทนค่า a = x และ b = 1/x จะได้:
+   (x + 1/x)³ = x³ + (1/x³) + 3(x)(1/x)(x + 1/x)
+3. เนื่องจาก x · (1/x) = 1 และโจทย์กำหนดให้ x + 1/x = 4 นำไปแทนค่า:
+   (4)³ = x³ + (1/x³) + 3(1)(4)
+   64 = x³ + (1/x³) + 12
+4. ย้ายข้างสมการ:
+   x³ + (1/x³) = 64 - 12 = 52
+ดังนั้น คำตอบที่ถูกต้องคือ 52 (ตัวเลือก ข.)`
+                    },
+                    {
+                        id: 2,
+                        topic: 'อัตราส่วนตรีโกณมิติ',
+                        question: 'กำหนดให้ A เป็นมุมแหลม และ sin A = 3/5 จงหาค่าของ (2 tan A + cos A) มีค่าเท่ากับข้อใด',
+                        options: [
+                            '2.30',
+                            '2.15',
+                            '1.85',
+                            '1.55'
+                        ],
+                        correctIndex: 0,
+                        explanation: `1. จากนิยาม sin A = ข้าม / ฉาก = 3 / 5
+2. ใช้ทฤษฎีบทพีทาโกรัสหาด้านประชิดมุม A (ชิด):
+   ด้านประชิด = √(5² - 3²) = √(25 - 9) = √16 = 4
+3. หาค่าอัตราส่วนตรีโกณมิติที่ต้องการ:
+   • tan A = ข้าม / ชิด = 3 / 4 = 0.75
+   • cos A = ชิด / ฉาก = 4 / 5 = 0.80
+4. แทนค่าลงในโจทย์:
+   2 tan A + cos A = 2(0.75) + 0.80 = 1.50 + 0.80 = 2.30
+ดังนั้น คำตอบที่ถูกต้องคือ 2.30 (ตัวเลือก ก.)`
+                    },
+                    {
+                        id: 3,
+                        topic: 'เลขยกกำลัง',
+                        question: 'ถ้า 3^(2x - 1) = 27^(x - 2) แล้วค่าของ x² + 1 มีค่าเท่ากับข้อใด',
+                        options: [
+                            '17',
+                            '20',
+                            '26',
+                            '37'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. ทำฐานของเลขยกกำลังทั้งสองข้างให้เท่ากัน โดยเปลี่ยน 27 เป็น 3³:
+   3^(2x - 1) = (3³)^(x - 2)
+2. ใช้สมบัติ (a^m)^n = a^(mn):
+   3^(2x - 1) = 3^(3x - 6)
+3. เมื่อฐานเท่ากัน จับเลขชี้กำลังมาเท่ากัน:
+   2x - 1 = 3x - 6
+   3x - 2x = 6 - 1
+   x = 5
+4. โจทย์ถามหาค่าของ x² + 1:
+   5² + 1 = 25 + 1 = 26
+ดังนั้น คำตอบที่ถูกต้องคือ 26 (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 4,
+                        topic: 'เรขาคณิตและพื้นที่',
+                        question: 'รูปสามเหลี่ยมมุมฉากรูปหนึ่งมีด้านประกอบมุมฉากยาว 6 เซนติเมตร และ 8 เซนติเมตร จงหารัศมีของวงกลมที่แนบในรูปสามเหลี่ยมมุมฉากนี้',
+                        options: [
+                            '1.5 เซนติเมตร',
+                            '2.0 เซนติเมตร',
+                            '2.5 เซนติเมตร',
+                            '3.0 เซนติเมตร'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. หาความยาวด้านตรงข้ามมุมฉาก (c) จากพีทาโกรัส:
+   c = √(6² + 8²) = √(36 + 64) = √100 = 10 เซนติเมตร
+2. สูตรลัดหารัศมีวงกลมแนบในสามเหลี่ยมมุมฉาก (r):
+   r = (a + b - c) / 2   (เมื่อ a, b เป็นด้านประกอบมุมฉาก และ c เป็นด้านตรงข้ามมุมฉาก)
+3. แทนค่า a = 6, b = 8, c = 10:
+   r = (6 + 8 - 10) / 2 = 4 / 2 = 2.0 เซนติเมตร
+(หรือใช้สูตร พื้นที่สามเหลี่ยม = r · s โดยที่ s = (6+8+10)/2 = 12 และพื้นที่ = 1/2 × 6 × 8 = 24 จะได้ 24 = 12r => r = 2)
+ดังนั้น คำตอบที่ถูกต้องคือ 2.0 เซนติเมตร (ตัวเลือก ข.)`
+                    },
+                    {
+                        id: 5,
+                        topic: 'ความน่าจะเป็น',
+                        question: 'ในการโยนลูกเต๋าเที่ยงตรง 2 ลูกพร้อมกัน 1 ครั้ง ความน่าจะเป็นที่ผลรวมของแต้มบนหน้าลูกเต๋าทั้งสองจะหารด้วย 4 ลงตัว ตรงกับข้อใด',
+                        options: [
+                            '1 / 6',
+                            '2 / 9',
+                            '1 / 4',
+                            '5 / 18'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. หาจำนวนแซมเปิลสเปซ n(S) ของการโยนลูกเต๋า 2 ลูก:
+   n(S) = 6 × 6 = 36 วิธี
+2. ผลรวมของแต้มลูกเต๋า 2 ลูก มีค่าตั้งแต่ 2 ถึง 12 จำนวนที่หารด้วย 4 ลงตัว ได้แก่ 4, 8 และ 12
+3. แจกแจงเหตุการณ์ที่สนใจ n(E):
+   • ผลรวมเป็น 4: (1,3), (2,2), (3,1) -> มี 3 วิธี
+   • ผลรวมเป็น 8: (2,6), (3,5), (4,4), (5,3), (6,2) -> มี 5 วิธี
+   • ผลรวมเป็น 12: (6,6) -> มี 1 วิธี
+   รวม n(E) = 3 + 5 + 1 = 9 วิธี
+4. คำนวณความน่าจะเป็น P(E) = n(E) / n(S) = 9 / 36 = 1 / 4
+ดังนั้น คำตอบที่ถูกต้องคือ 1 / 4 (ตัวเลือก ค.)`
+                    }
+                ]
+            },
+            {
+                id: 'science',
+                title: 'วิชาวิทยาศาสตร์',
+                subtitle: 'กลศาสตร์ • ไฟฟ้า • เคมีพื้นฐาน • เซลล์และพันธุศาสตร์',
+                icon: 'atom',
+                recommendedTime: '12 นาที',
+                difficulty: 'ระดับมาตรฐาน นตท.',
+                description: 'ครอบคลุมฟิสิกส์พื้นฐาน (การเคลื่อนที่ กฎของนิวตัน งานและพลังงาน วงจรไฟฟ้า) ปริมาณสารสัมพันธ์ในวิชาเคมี และชีววิทยาระดับเซลล์',
+                questions: [
+                    {
+                        id: 1,
+                        topic: 'ฟิสิกส์: การเคลื่อนที่แนวตรง',
+                        question: 'รถยนต์คันหนึ่งแล่นด้วยความเร็ว 72 กิโลเมตรต่อชั่วโมง คนขับเห็นสิ่งกีดขวางจึงเหยียบเบรกทำให้รถหยุดนิ่งในเวลา 4 วินาที จงหาระยะทางที่รถเคลื่อนที่ได้นับตั้งแต่เริ่มเหยียบเบรกจนหยุดนิ่ง',
+                        options: [
+                            '20 เมตร',
+                            '36 เมตร',
+                            '40 เมตร',
+                            '80 เมตร'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. แปลงหน่วยความเร็วต้น (u) จาก km/h เป็น m/s โดยคูณด้วย 5/18:
+   u = 72 × (5 / 18) = 20 m/s
+2. ข้อมูลที่โจทย์กำหนด:
+   • ความเร็วต้น (u) = 20 m/s
+   • ความเร็วปลาย (v) = 0 m/s (เพราะรถหยุดนิ่ง)
+   • เวลา (t) = 4 วินาที
+3. เลือกใช้สูตรการเคลื่อนที่ที่ไม่มีความเร่ง (a):
+   s = ((u + v) / 2) × t
+4. แทนค่าลงในสูตร:
+   s = ((20 + 0) / 2) × 4 = 10 × 4 = 40 เมตร
+ดังนั้น คำตอบที่ถูกต้องคือ 40 เมตร (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 2,
+                        topic: 'ฟิสิกส์: งานและพลังงาน',
+                        question: 'ปล่อยวัตถุมวล 2 กิโลกรัม ให้ตกอย่างอิสระจากยอดตึกสูง 20 เมตร เมื่อวัตถุตกลงมาถึงจุดที่สูงจากพื้นดิน 5 เมตร วัตถุจะมีพลังงานจลน์เท่าใด (กำหนดให้ g = 10 m/s²)',
+                        options: [
+                            '100 จูล',
+                            '200 จูล',
+                            '300 จูล',
+                            '400 จูล'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. ใช้กฎการอนุรักษ์พลังงานกล: พลังงานกลรวม ณ จุดปล่อย = พลังงานกลรวม ณ จุดที่สูง 5 เมตร
+   Ep1 + Ek1 = Ep2 + Ek2
+2. ณ จุดปล่อย (h1 = 20 m) วัตถุอยู่นิ่ง Ek1 = 0:
+   Ep1 = mgh1 = 2 × 10 × 20 = 400 จูล
+3. ณ จุดที่สูงจากพื้น 5 เมตร (h2 = 5 m):
+   Ep2 = mgh2 = 2 × 10 × 5 = 100 จูล
+4. แทนค่าเพื่อหาพลังงานจลน์ (Ek2):
+   400 + 0 = 100 + Ek2
+   Ek2 = 400 - 100 = 300 จูล
+ดังนั้น คำตอบที่ถูกต้องคือ 300 จูล (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 3,
+                        topic: 'ฟิสิกส์: วงจรไฟฟ้ากระแสตรง',
+                        question: 'ตัวต้านทานขนาด 6 โอห์ม และ 3 โอห์ม ต่อกันแบบขนาน แล้วนำไปต่อเข้ากับแหล่งกำเนิดไฟฟ้าขนาด 12 โวลต์ (ไม่คิดความต้านทานภายใน) กระแสไฟฟ้ารวมที่ไหลออกจากแหล่งกำเนิดมีค่ากี่แอมแปร์',
+                        options: [
+                            '2 แอมแปร์',
+                            '4 แอมแปร์',
+                            '6 แอมแปร์',
+                            '9 แอมแปร์'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. หาความต้านทานรวม (Rรวม) ของการต่อแบบขนาน:
+   1 / Rรวม = (1 / 6) + (1 / 3) = (1 + 2) / 6 = 3 / 6 = 1 / 2
+   ดังนั้น Rรวม = 2 โอห์ม
+2. ใช้กฎของโอห์ม (V = I · Rรวม) เพื่อหากระแสไฟฟ้ารวม (I):
+   I = V / Rรวม
+   I = 12 / 2 = 6 แอมแปร์
+ดังนั้น คำตอบที่ถูกต้องคือ 6 แอมแปร์ (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 4,
+                        topic: 'เคมี: โครงสร้างอะตอม',
+                        question: 'ธาตุสมมติ X มีเลขมวลเท่ากับ 35 และมีจำนวนนิวตรอนเท่ากับ 18 เมื่อธาตุ X กลายเป็นไอออนลบ X⁻ จะมีจำนวนอิเล็กตรอนเท่ากับข้อใด',
+                        options: [
+                            '16 อิเล็กตรอน',
+                            '17 อิเล็กตรอน',
+                            '18 อิเล็กตรอน',
+                            '19 อิเล็กตรอน'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. จากความสัมพันธ์: เลขมวล (A) = จำนวนโปรตอน (p) + จำนวนนิวตรอน (n)
+   35 = p + 18
+   p = 35 - 18 = 17 โปรตอน
+2. ในสภาวะอะตอมที่เป็นกลางทางไฟฟ้า (X):
+   จำนวนอิเล็กตรอน (e) = จำนวนโปรตอน (p) = 17 อิเล็กตรอน
+3. เมื่อกลายเป็นไอออนลบ X⁻ หมายถึงอะตอมรับอิเล็กตรอนเพิ่มเข้ามา 1 ตัว:
+   จำนวนอิเล็กตรอนใน X⁻ = 17 + 1 = 18 อิเล็กตรอน
+(หมายเหตุ: ธาตุ X คือ คลอรีน Cl)
+ดังนั้น คำตอบที่ถูกต้องคือ 18 อิเล็กตรอน (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 5,
+                        topic: 'ชีววิทยา: ออร์แกเนลล์ในเซลล์',
+                        question: 'ออร์แกเนลล์ใดในเซลล์ยูคาริโอตที่ทำหน้าที่หลักในการสังเคราะห์โปรตีน และสามารถพบได้ทั้งในเซลล์พืช เซลล์สัตว์ รวมถึงเซลล์แบคทีเรีย (โพรคาริโอต)',
+                        options: [
+                            'ไมโทคอนเดรีย (Mitochondria)',
+                            'ไรโบโซม (Ribosome)',
+                            'กอลจิบอดี (Golgi body)',
+                            'ไลโซโซม (Lysosome)'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. ไรโบโซม (Ribosome) เป็นออร์แกเนลล์ที่ไม่มีเยื่อหุ้ม ทำหน้าที่หลักในการสังเคราะห์โปรตีน
+2. เนื่องจากไม่มีเยื่อหุ้ม จึงพบได้ในสิ่งมีชีวิตทุกชนิด ทั้งเซลล์โพรคาริโอต (เช่น แบคทีเรีย) และเซลล์ยูคาริโอต (พืช สัตว์ เห็ดรา)
+3. พิจารณาตัวเลือกอื่น:
+   • ไมโทคอนเดรีย: สร้างพลังงาน ATP (พบเฉพาะยูคาริโอต)
+   • กอลจิบอดี: ตกแต่งและบรรจุโปรตีน/ไขมัน (พบเฉพาะยูคาริโอต)
+   • ไลโซโซม: ย่อยสลายสารและสิ่งแปลกปลอมในเซลล์สัตว์ (พบเฉพาะยูคาริโอต)
+ดังนั้น คำตอบที่ถูกต้องคือ ไรโบโซม (ตัวเลือก ข.)`
+                    }
+                ]
+            },
+            {
+                id: 'english',
+                title: 'วิชาภาษาอังกฤษ',
+                subtitle: 'Grammar • Vocabulary • Idioms • Reading Comprehension',
+                icon: 'languages',
+                recommendedTime: '10 นาที',
+                difficulty: 'ระดับมาตรฐาน นตท.',
+                description: 'ทดสอบไวยากรณ์ (If-Clause, Tenses, Subject-Verb Agreement) คำศัพท์ทางทหารและวิชาการ รวมถึงการอ่านจับใจความสำคัญ',
+                questions: [
+                    {
+                        id: 1,
+                        topic: 'Grammar: Conditional Sentences (If-Clause)',
+                        question: 'If the cadets _________ harder last semester, they would have passed the physical fitness test easily.',
+                        options: [
+                            'train',
+                            'trained',
+                            'had trained',
+                            'would train'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. สังเกตโครงสร้างประโยคหลัก (Main Clause): "they would have passed..." ซึ่งเป็นรูปแบบ would + have + V.3
+2. โครงสร้างนี้คือ If-Clause แบบที่ 3 (Third Conditional) ใช้สมมติเหตุการณ์ตรงข้ามความจริงในอดีต (มีคำบอกเวลา last semester)
+3. โครงสร้างที่ถูกต้องคือ: If + Subject + had + V.3 , Subject + would + have + V.3
+4. ดังนั้นในช่องว่างต้องใช้ Past Perfect คือ "had trained"
+คำตอบที่ถูกต้องคือ had trained (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 2,
+                        topic: 'Grammar: Subject-Verb Agreement',
+                        question: 'Neither the commander nor the soldiers _________ aware of the sudden change in the operation schedule.',
+                        options: [
+                            'was',
+                            'were',
+                            'has been',
+                            'is'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. กฎของ Subject-Verb Agreement สำหรับคำเชื่อม "Neither A nor B" และ "Either A or B" กริยาจะต้องผันตามประธานตัวหลัง (ตัวที่อยู่ใกล้กริยามากที่สุด)
+2. ในประโยคนี้ ประธานตัวหลังคือ "the soldiers" ซึ่งเป็นคำนามพหูพจน์ (เติม s)
+3. พิจารณาตัวเลือกที่เป็นกริยาพหูพจน์ มีเพียง "were" เท่านั้น (ส่วน was, has been, is ล้วนเป็นกริยาเอกพจน์)
+ดังนั้น คำตอบที่ถูกต้องคือ were (ตัวเลือก ข.)`
+                    },
+                    {
+                        id: 3,
+                        topic: 'Vocabulary: Academic & Military Context',
+                        question: 'Every applicant must undergo a _________ medical examination before being admitted to the Armed Forces Academies Preparatory School.',
+                        options: [
+                            'rigorous',
+                            'negligent',
+                            'temporary',
+                            'fragile'
+                        ],
+                        correctIndex: 0,
+                        explanation: `1. แปลความหมายบริบท: "ผู้สมัครทุกคนต้องเข้ารับการตรวจร่างกายอย่าง_________ ก่อนที่จะได้รับการคัดเลือกเข้าสู่โรงเรียนเตรียมทหาร"
+2. ความหมายของตัวเลือก:
+   • rigorous (adj.) = เข้มงวด, เคร่งครัด, ละเอียดถี่ถ้วน (สอดคล้องกับการตรวจร่างกายเตรียมทหาร)
+   • negligent (adj.) = ประมาทเลินเล่อ, ละเลย
+   • temporary (adj.) = ชั่วคราว
+   • fragile (adj.) = เปราะบาง, แตกหักง่าย
+ดังนั้น คำตอบที่ถูกต้องคือ rigorous (ตัวเลือก ก.)`
+                    },
+                    {
+                        id: 4,
+                        topic: 'Conversation & Idioms',
+                        question: 'Cadet Somchai: "I\'m really nervous about the final interview tomorrow."\nCadet Nattapong: "Don\'t worry too much. Just keep your chin up and _________. You\'ve prepared well for this."',
+                        options: [
+                            'beat around the bush',
+                            'give it your best shot',
+                            'call it a day',
+                            'let the cat out of the bag'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. สมชายบอกว่าเขารู้สึกกังวลเกี่ยวกับการสัมภาษณ์รอบสุดท้ายในวันพรุ่งนี้ ณัฐพงษ์จึงพูดให้กำลังใจ ("ทำใจให้เข้มแข็งเข้าไว้ และ_________ คุณเตรียมตัวมาดีแล้ว")
+2. ความหมายของสำนวน (Idioms):
+   • beat around the bush = พูดอ้อมค้อมไม่เข้าประเด็น
+   • give it your best shot = ทำให้เต็มที่ที่สุด, พยายามให้สุดความสามารถ
+   • call it a day = เลิกงาน, พอแค่นี้สำหรับวันนี้
+   • let the cat out of the bag = เผลอเปิดเผยความลับ
+ดังนั้น คำตอบที่ถูกต้องคือ give it your best shot (ตัวเลือก ข.)`
+                    },
+                    {
+                        id: 5,
+                        topic: 'Reading Comprehension',
+                        question: 'Read the passage:\n"Discipline is the cornerstone of military life. It transforms a group of individuals into a cohesive unit capable of operating effectively under extreme pressure. Without strict adherence to rules and chain of command, even the best-equipped army would fail in its mission."\n\nWhat is the main idea of this passage?',
+                        options: [
+                            'Modern equipment is the most important factor in winning a battle.',
+                            'Discipline is essential for military unity and mission success.',
+                            'Soldiers often face extreme pressure during training.',
+                            'Individual skills are more valuable than teamwork in the army.'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. บทความกล่าวว่า "ระเบียบวินัยเป็นรากฐานสำคัญของชีวิตทหาร มันเปลี่ยนกลุ่มปัจเจกบุคคลให้กลายเป็นหน่วยที่เหนียวแน่น สามารถปฏิบัติงานได้อย่างมีประสิทธิภาพภายใต้ความกดดันสูง หากปราศจากการปฏิบัติตามกฎระเบียบอย่างเคร่งครัด แม้แต่กองทัพที่มีอาวุธยุทโธปกรณ์ดีที่สุดก็อาจล้มเหลวในภารกิจได้"
+2. วิเคราะห์ตัวเลือก:
+   • ก. ยุทโธปกรณ์สมัยใหม่สำคัญที่สุดในการรบ (ขัดแย้งกับบทความ)
+   • ข. ระเบียบวินัยเป็นสิ่งจำเป็นอย่างยิ่งต่อความสามัคคีของกองทัพและความสำเร็จของภารกิจ (ตรงกับใจความสำคัญของเรื่อง)
+   • ค. ทหารมักเผชิญความกดดันระหว่างฝึก (เป็นเพียงรายละเอียดย่อย)
+   • ง. ทักษะส่วนตัวสำคัญกว่าการทำงานเป็นทีม (ขัดแย้งกับบทความ)
+ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข.`
+                    }
+                ]
+            },
+            {
+                id: 'thai',
+                title: 'วิชาภาษาไทย',
+                subtitle: 'หลักภาษา • การสะกดคำ • คำราชาศัพท์ • โวหารภาพพจน์ • การอ่านตีความ',
+                icon: 'book-a',
+                recommendedTime: '10 นาที',
+                difficulty: 'ระดับมาตรฐาน นตท.',
+                description: 'เน้นคำที่มักเขียนผิดในข้อสอบราชการ คำราชาศัพท์ที่ถูกต้อง การจำแนกชนิดของคำ โวหารภาพพจน์ และการวิเคราะห์เจตนาของผู้เขียน',
+                questions: [
+                    {
+                        id: 1,
+                        topic: 'การสะกดคำตามพจนานุกรม',
+                        question: 'ข้อใดสะกดคำได้ถูกต้องทุกคำตามพจนานุกรมฉบับราชบัณฑิตยสถาน',
+                        options: [
+                            'สังเกตการณ์, อานิสงส์, ปฏิบัติการ',
+                            'สังเกตุการณ์, อานิสงฆ์, ปฏิบัติการณ์',
+                            'สังเกตการณ์, อานิสงค์, ปฏิบัติการ',
+                            'สังเกตุการณ์, อานิสงส์, ปฏิบัติการ'
+                        ],
+                        correctIndex: 0,
+                        explanation: `วิเคราะห์การสะกดคำที่มักออกสอบบ่อย:
+1. "สังเกต" ไม่มีสระอุ (มาจากภาษาบาลี สงฺเกต) เมื่อรวมกับคำว่า การณ์ (เหตุการณ์) เขียนว่า "สังเกตการณ์"
+2. "อานิสงส์" (ผลแห่งกุศล, ประโยชน์) สะกดด้วย ส การันต์ (ไม่ใช่ ฆ์ หรือ ค์)
+3. "ปฏิบัติการ" (การกระทำตามหน้าที่) ใช้ "การ" ไม่มี ณ การันต์ (ยกเว้นคำว่า ปฏิบัติการณ์พิเศษ ที่มีความหมายเฉพาะ)
+ดังนั้น ข้อที่สะกดถูกต้องทุกคำคือ สังเกตการณ์, อานิสงส์, ปฏิบัติการ (ตัวเลือก ก.)`
+                    },
+                    {
+                        id: 2,
+                        topic: 'คำราชาศัพท์',
+                        question: 'ประโยคในข้อใดใช้คำราชาศัพท์ได้ถูกต้องเหมาะสมที่สุด',
+                        options: [
+                            'พระบาทสมเด็จพระเจ้าอยู่หัว ทรงมีพระราชดำรัสแก่คณะนักเรียนเตรียมทหาร',
+                            'สมเด็จพระกนิษฐาธิราชเจ้า กรมสมเด็จพระเทพรัตนราชสุดาฯ เสด็จฯ ไปทรงเปิดอาคารเรียน',
+                            'ประชาชนจำนวนมากเดินทางมาถวายการต้อนรับเสด็จฯ อย่างเนืองแน่น',
+                            'พระเจ้าวรวงศ์เธอ พระองค์เจ้าฯ ทรงประชวรด้วยพระอาการไข้หวัด'
+                        ],
+                        correctIndex: 1,
+                        explanation: `วิเคราะห์ความถูกต้องของการใช้คำราชาศัพท์แต่ละข้อ:
+• ข้อ ก. ผิด: คำว่า "พระราชดำรัส" เป็นคำนามราชาศัพท์อยู่แล้ว ต้องใช้ "มีพระราชดำรัส" ห้ามเติมคำว่า "ทรง" นำหน้า
+• ข้อ ข. ถูกต้อง: "เสด็จฯ" (ย่อมาจาก เสด็จพระราชดำเนิน) และ "ทรงเปิด" ใช้คำว่า ทรง นำหน้าคำกริยาสามัญ (เปิด) ได้ถูกต้อง
+• ข้อ ค. ผิด: ต้องใช้คำว่า "เฝ้าฯ รับเสด็จ" (ไม่ใช้คำว่า ถวายการต้อนรับเสด็จฯ)
+• ข้อ ง. ผิด: คำว่า "ประชวร" เป็นคำกริยาราชาศัพท์อยู่แล้ว ห้ามใช้คำว่า "ทรง" นำหน้า (ต้องใช้ว่า ประชวร)
+ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข.`
+                    },
+                    {
+                        id: 3,
+                        topic: 'ชนิดของคำในภาษาไทย',
+                        question: 'คำว่า "ที่" ในข้อใดทำหน้าที่เป็น "ประพันธสรรพนาม" (สรรพนามเชื่อมประโยค)',
+                        options: [
+                            'นักเรียนเตรียมทหารยืนเข้าแถวอยู่ที่สนามหน้ากองบังคับการ',
+                            'เขาเป็นนักเรียนนายร้อยที่ได้รับรางวัลเรียนดีเด่นประจำปีนี้',
+                            'คุณพ่อซื้อที่ดินผืนใหญ่ไว้สำหรับทำสวนเกษตรหลังเกษียณ',
+                            'พี่ชายของผมสอบติดโรงเรียนนายเรือเป็นลำดับที่หนึ่งของรุ่น'
+                        ],
+                        correctIndex: 1,
+                        explanation: `วิเคราะห์หน้าที่ของคำว่า "ที่" ในแต่ละประโยค:
+• ข้อ ก. "อยู่ที่สนาม..." -> "ที่" เป็นคำบุพบท บอกสถานที่
+• ข้อ ข. "นักเรียนนายร้อย ที่ ได้รับรางวัล..." -> "ที่" เป็นประพันธสรรพนาม ใช้แทนคำนาม "นักเรียนนายร้อย" ที่อยู่ข้างหน้า และเชื่อมประโยคย่อยเข้ากับประโยคหลัก (ถูกต้อง)
+• ข้อ ค. "ซื้อที่ดิน..." -> "ที่" เป็นส่วนหนึ่งของคำนามประสม (ที่ดิน)
+• ข้อ ง. "ลำดับที่หนึ่ง..." -> "ที่" เป็นคำวิเศษณ์บอกลำดับที่
+ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข.`
+                    },
+                    {
+                        id: 4,
+                        topic: 'โวหารภาพพจน์',
+                        question: 'ข้อความต่อไปนี้ใช้ภาพพจน์ชนิดใดเด่นชัดที่สุด\n"เสียงคลื่นทะเลซัดสาดเข้าหาฝั่งดังกึกก้อง ราวกับเสียงคำรามของราชสีห์ผู้เกรียงไกร"',
+                        options: [
+                            'อุปลักษณ์ (Metaphor)',
+                            'อุปมา (Simile)',
+                            'บุคคลวัต (Personification)',
+                            'อติพจน์ (Hyperbole)'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. พิจารณาคำเชื่อมในประโยค: พบคำว่า "ราวกับ" ซึ่งเป็นการเปรียบเทียบสิ่งหนึ่ง (เสียงคลื่นทะเล) ว่าเหมือนกับอีกสิ่งหนึ่ง (เสียงคำรามของราชสีห์)
+2. การเปรียบเทียบโดยมีคำเชื่อมแสดงความเหมือน เช่น เหมือน, ดุจ, ดั่ง, ราวกับ, คล้าย เรียกว่า "อุปมา" (Simile)
+3. พิจารณาตัวเลือกอื่น:
+   • อุปลักษณ์: เปรียบเป็น (ใช้คำว่า เป็น, คือ)
+   • บุคคลวัต: สมมติสิ่งไม่มีชีวิตให้ทำกริยาอาการเหมือนมนุษย์
+   • อติพจน์: การกล่าวเกินจริง
+ดังนั้น คำตอบที่ถูกต้องคือ อุปมา (ตัวเลือก ข.)`
+                    },
+                    {
+                        id: 5,
+                        topic: 'การอ่านวิเคราะห์และตีความ',
+                        question: 'ข้อใดคือจุดมุ่งหมายสำคัญของผู้เขียนข้อความต่อไปนี้\n"เพชรแท้ย่อมไม่กลัวไฟฉันใด ผู้ที่มีความตั้งใจจริงและฝึกฝนตนเองอย่างหนัก ย่อมไม่หวั่นไหวต่ออุปสรรคในการสอบแข่งขันฉันนั้น"',
+                        options: [
+                            'อธิบายขั้นตอนการเจียระไนเพชรให้มีความสวยงาม',
+                            'เปรียบเทียบความแตกต่างระหว่างคนเก่งกับคนขยัน',
+                            'ปลุกใจและให้ข้อคิดว่าความพยายามจะนำพาไปสู่ความสำเร็จ',
+                            'เตือนสติผู้เข้าสอบไม่ให้ประมาทในการทำข้อสอบ'
+                        ],
+                        correctIndex: 2,
+                        explanation: `1. ผู้เขียนใช้โวหารเปรียบเทียบ (อุปมา) ระหว่าง "เพชรแท้ที่ไม่กลัวไฟ" กับ "ผู้ที่ตั้งใจฝึกฝนอย่างหนักที่ไม่กลัวอุปสรรค"
+2. สาระสำคัญที่ต้องการสื่อถึงผู้อ่านคือ การสร้างแรงบันดาลใจ ปลุกใจ และให้ข้อคิดให้เห็นคุณค่าของการฝึกฝนและความอดทนต่ออุปสรรคในการสอบแข่งขัน
+ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ค.`
+                    }
+                ]
+            },
+            {
+                id: 'social',
+                title: 'วิชาสังคมศึกษา',
+                subtitle: 'ประวัติศาสตร์ไทย • หน้าที่พลเมืองและกฎหมาย • ภูมิศาสตร์ • เศรษฐศาสตร์',
+                icon: 'landmark',
+                recommendedTime: '10 นาที',
+                difficulty: 'ระดับมาตรฐาน นตท.',
+                description: 'ครอบคลุมประวัติศาสตร์ชาติไทยและสถาบันพระมหากษัตริย์ กฎหมายเบื้องต้น รัฐธรรมนูญ ภูมิศาสตร์ประเทศไทย และหลักเศรษฐศาสตร์มหภาค',
+                questions: [
+                    {
+                        id: 1,
+                        topic: 'ประวัติศาสตร์ไทย',
+                        question: 'พระมหากษัตริย์พระองค์ใดทรงพระกรุณาโปรดเกล้าฯ ให้จัดตั้ง "โรงเรียนนายร้อยพระจุลจอมเกล้า" (เดิมชื่อโรงเรียนทหารมหาดเล็ก) และทรงปฏิรูปการทหารของไทยให้ทันสมัยทัดเทียมอารยประเทศ',
+                        options: [
+                            'พระบาทสมเด็จพระจอมเกล้าเจ้าอยู่หัว (รัชกาลที่ 4)',
+                            'พระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (รัชกาลที่ 5)',
+                            'พระบาทสมเด็จพระมงกุฎเกล้าเจ้าอยู่หัว (รัชกาลที่ 6)',
+                            'พระบาทสมเด็จพระปกเกล้าเจ้าอยู่หัว (รัชกาลที่ 7)'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. พระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (รัชกาลที่ 5) ทรงพระกรุณาโปรดเกล้าฯ ให้จัดตั้งโรงเรียนนายร้อยทหารบกขึ้นเมื่อวันที่ 5 สิงหาคม พ.ศ. 2430 (ซึ่งถือเป็นวันพระราชทานกำเนิดโรงเรียนนายร้อยพระจุลจอมเกล้า)
+2. นอกจากนี้ พระองค์ยังทรงสถาปนากระทรวงกลาโหม และวางรากฐานกองทัพสมัยใหม่ให้แก่ประเทศไทย
+ดังนั้น คำตอบที่ถูกต้องคือ พระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว (ตัวเลือก ข.)`
+                    },
+                    {
+                        id: 2,
+                        topic: 'หน้าที่พลเมืองและกฎหมายเบื้องต้น',
+                        question: 'ตามประมวลกฎหมายแพ่งและพาณิชย์ของไทย บุคคลจะพ้นจากภาวะผู้เยาว์และบรรลุนิติภาวะเมื่อใด',
+                        options: [
+                            'เมื่อมีอายุครบ 18 ปีบริบูรณ์',
+                            'เมื่อมีอายุครบ 20 ปีบริบูรณ์ หรือเมื่อทำการสมรสตามกฎหมาย',
+                            'เมื่อมีอายุครบ 21 ปีบริบูรณ์ และผ่านการตรวจเลือกทหารกองเกิน',
+                            'เมื่อสำเร็จการศึกษาระดับมัธยมศึกษาตอนปลาย'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. ตามประมวลกฎหมายแพ่งและพาณิชย์ มาตรา 19 บัญญัติว่า "บุคคลย่อมพ้นจากภาวะผู้เยาว์และบรรลุนิติภาวะเมื่อมีอายุยี่สิบปีบริบูรณ์"
+2. และมาตรา 20 บัญญัติว่า "ผู้เยาว์ย่อมบรรลุนิติภาวะเมื่อทำการสมรส หากการสมรสนั้นได้ทำตามบทบัญญัติมาตรา 1448" (คือชายและหญิงมีอายุ 18 ปีบริบูรณ์ขึ้นไปและได้รับความยินยอมตามกฎหมาย)
+3. ดังนั้น บุคคลจะบรรลุนิติภาวะได้ 2 กรณี คือ อายุครบ 20 ปีบริบูรณ์ หรือทำการสมรสโดยชอบด้วยกฎหมาย
+คำตอบที่ถูกต้องคือตัวเลือก ข.`
+                    },
+                    {
+                        id: 3,
+                        topic: 'ภูมิศาสตร์ประเทศไทย',
+                        question: 'ทิวเขาใดทำหน้าที่เป็นพรมแดนธรรมชาติกั้นระหว่างประเทศไทยกับสาธารณรัฐประชาธิปไตยประชาชนลาว (สปป.ลาว) ทางด้านทิศตะวันออกเฉียงเหนือ (บริเวณจังหวัดเลยถึงอุบลราชธานี)',
+                        options: [
+                            'ทิวเขาตะนาวศรี',
+                            'ทิวเขาแดนลาว',
+                            'ทิวเขาหลวงพระบาง และทิวเขาพนมดงรัก',
+                            'ทิวเขาสันกาลาคีรี'
+                        ],
+                        correctIndex: 2,
+                        explanation: `ทบทวนทิวเขาพรมแดนธรรมชาติที่สำคัญของประเทศไทย (ออกสอบบ่อยมาก):
+• ทิวเขาแดนลาว: กั้นไทย - เมียนมา (ทางเหนือ จ.เชียงใหม่, เชียงราย)
+• ทิวเขาถนนธงชัย และทิวเขาตะนาวศรี: กั้นไทย - เมียนมา (ทางตะวันตก)
+• ทิวเขาหลวงพระบาง: กั้นไทย - สปป.ลาว (จ.น่าน, อุตรดิตถ์, เลย)
+• ทิวเขาพนมดงรัก: กั้นไทย - กัมพูชา และบางส่วนของ สปป.ลาว (ตอนล่างของภาคอีสาน)
+• ทิวเขาสันกาลาคีรี: กั้นไทย - มาเลเซีย (ภาคใต้ตอนล่าง)
+ดังนั้น คำตอบที่ถูกต้องคือ ทิวเขาหลวงพระบาง และทิวเขาพนมดงรัก (ตัวเลือก ค.)`
+                    },
+                    {
+                        id: 4,
+                        topic: 'เศรษฐศาสตร์เบื้องต้น',
+                        question: 'หากเกิดภาวะ "เงินเฟ้อ" (Inflation) อย่างรุนแรงในระบบเศรษฐกิจ ธนาคารแห่งประเทศไทยควรดำเนินนโยบายการเงินในลักษณะใดเพื่อแก้ไขปัญหาดังกล่าว',
+                        options: [
+                            'ลดอัตราดอกเบี้ยนโยบายเพื่อกระตุ้นให้ประชาชนกู้ยืมเงินมากขึ้น',
+                            'เพิ่มอัตราดอกเบี้ยนโยบายเพื่อดูดซับปริมาณเงินออกจากระบบเศรษฐกิจ',
+                            'พิมพ์ธนบัตรเพิ่มเข้าสู่ระบบเศรษฐกิจให้มากขึ้น',
+                            'ลดอัตราเงินสดสำรองตามกฎหมายของธนาคารพาณิชย์'
+                        ],
+                        correctIndex: 1,
+                        explanation: `1. ภาวะเงินเฟ้อ (Inflation) คือภาวะที่ระดับราคาสินค้าและบริการสูงขึ้นอย่างต่อเนื่อง เนื่องจากมีปริมาณเงินหมุนเวียนในระบบเศรษฐกิจมากเกินไป
+2. แนวทางแก้ไขด้วยนโยบายการเงินแบบหดตัว (Tight Monetary Policy) ของธนาคารกลาง คือ การลดปริมาณเงินในระบบ ได้แก่:
+   • ปรับขึ้นอัตราดอกเบี้ยนโยบาย (จูงใจให้คนออมเงินมากขึ้น และชะลอการกู้ยืม)
+   • เพิ่มอัตราเงินสดสำรองตามกฎหมายของธนาคารพาณิชย์
+   • ขายพันธบัตรรัฐบาลเพื่อดึงเงินกลับเข้าสู่ธนาคารกลาง
+ดังนั้น คำตอบที่ถูกต้องคือตัวเลือก ข.`
+                    },
+                    {
+                        id: 5,
+                        topic: 'พระพุทธศาสนาและศีลธรรม',
+                        question: 'หลักธรรมใดในพระพุทธศาสนาที่เปรียบเสมือน "หลักแห่งความสำเร็จ" 4 ประการ ซึ่งประกอบด้วย ฉันทะ วิริยะ จิตตะ และวิมังสา',
+                        options: [
+                            'พรหมวิหาร 4',
+                            'อิทธิบาท 4',
+                            'สังคหวัตถุ 4',
+                            'ฆราวาสธรรม 4'
+                        ],
+                        correctIndex: 1,
+                        explanation: `สรุปหมวดธรรม 4 ประการที่ออกสอบเป็นประจำ:
+• อิทธิบาท 4 (ธรรมแห่งความสำเร็จ): ฉันทะ (ความพอใจรักใคร่), วิริยะ (ความพากเพียร), จิตตะ (ความเอาใจใส่จดจ่อ), วิมังสา (ความหมั่นตริตรองทบทวน)
+• พรหมวิหาร 4 (ธรรมของผู้ใหญ่/ผู้ปกครอง): เมตตา, กรุณา, มุทิตา, อุเบกขา
+• สังคหวัตถุ 4 (ธรรมเครื่องยึดเหนี่ยวน้ำใจ): ทาน, ปิยวาจา, อัตถจริยา, สมานัตตตา
+• ฆราวาสธรรม 4 (ธรรมสำหรับผู้ครองเรือน): สัจจะ, ทมะ, ขันติ, จาคะ
+ดังนั้น คำตอบที่ถูกต้องคือ อิทธิบาท 4 (ตัวเลือก ข.)`
+                    }
+                ]
+            }
+        ];
+
+        // 2. ตัวแปรสถานะของแอปพลิเคชัน (State)
+        let currentSubject = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = []; // เก็บ index คำตอบที่เลือกในแต่ละข้อ (null = ยังไม่ตอบ)
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        // 3. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSubjectCards();
+            lucide.createIcons();
+        });
+
+        // สร้างการ์ดรายวิชาในหน้าแรก
+        function renderSubjectCards() {
+            const grid = document.getElementById('subject-grid');
+            grid.innerHTML = '';
+
+            examDatabase.forEach((subject, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-gold-500 hover:shadow-md transition-all flex flex-col justify-between group';
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+                                <i data-lucide="${subject.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                                วิชาที่ ${idx + 1}
+                            </span>
+                        </div>
+                        
+                        <h4 class="text-xl font-bold text-navy-900 mb-1 group-hover:text-gold-600 transition-colors">
+                            ${subject.title}
+                        </h4>
+                        <p class="text-xs font-semibold text-gold-600 mb-3">
+                            ${subject.subtitle}
+                        </p>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                            ${subject.description}
+                        </p>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
+                            <span class="flex items-center gap-1"><i data-lucide="file-question" class="w-4 h-4 text-navy-800"></i> ${subject.questions.length} ข้อ</span>
+                            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4 text-navy-800"></i> แนะนำ ${subject.recommendedTime}</span>
+                        </div>
+                        <button onclick="startSubject('${subject.id}')" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm group-hover:bg-gold-500 group-hover:text-navy-950">
+                            <span>เริ่มทำข้อสอบวิชานี้</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. เริ่มทำข้อสอบวิชาที่เลือก
+        function startSubject(subjectId) {
+            currentSubject = examDatabase.find(s => s.id === subjectId);
+            if (!currentSubject) return;
+
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentSubject.questions.length).fill(null);
+            secondsElapsed = 0;
+
+            // สลับหน้าจอไปยังหน้าทำข้อสอบ
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+            document.getElementById('header-actions').classList.remove('hidden');
+
+            // ตั้งค่าหัวข้อวิชาในหน้าสอบ
+            document.getElementById('quiz-subject-title').textContent = currentSubject.title;
+            const iconBox = document.getElementById('quiz-subject-icon');
+            iconBox.innerHTML = `<i data-lucide="${currentSubject.icon}" class="w-5 h-5"></i>`;
+
+            startTimer();
+            renderQuestion();
+            renderNavigator();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ระบบจับเวลา
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            document.getElementById('quiz-timer').textContent = `${mins}:${secs}`;
+        }
+
+        function formatTimeReadable(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            if (mins === 0) return `${secs} วินาที`;
+            return `${mins} นาที ${secs} วินาที`;
+        }
+
+        // แสดงโจทย์ข้อปัจจุบัน
+        function renderQuestion() {
+            const q = currentSubject.questions[currentQuestionIndex];
+            const total = currentSubject.questions.length;
+
+            // อัปเดตแถบความคืบหน้า
+            const answeredCount = userAnswers.filter(ans => ans !== null).length;
+            const progressPercent = ((currentQuestionIndex + 1) / total) * 100;
+            
+            document.getElementById('quiz-progress-text').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${total}`;
+            document.getElementById('quiz-answered-count').textContent = `ตอบแล้ว ${answeredCount} / ${total} ข้อ`;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // แสดงป้ายข้อและหัวข้อ
+            document.getElementById('question-badge').textContent = `ข้อที่ ${currentQuestionIndex + 1}`;
+            document.getElementById('question-topic').textContent = `หัวข้อ: ${q.topic}`;
+            document.getElementById('question-text').textContent = q.question;
+
+            // สร้างปุ่มตัวเลือก ก. ข. ค. ง.
+            const thaiLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, idx) => {
+                const isSelected = userAnswers[currentQuestionIndex] === idx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectOption(idx);
+                
+                btn.className = isSelected
+                    ? 'w-full text-left p-4 rounded-xl border-2 border-navy-900 bg-navy-900/5 flex items-start gap-3.5 transition shadow-sm'
+                    : 'w-full text-left p-4 rounded-xl border border-slate-200 hover:border-gold-500 hover:bg-slate-50 flex items-start gap-3.5 transition';
+
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 mt-0.5 ${isSelected ? 'bg-navy-900 text-gold-400' : 'bg-slate-100 text-slate-700'}">
+                        ${thaiLabels[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base ${isSelected ? 'font-bold text-navy-900' : 'text-slate-700'} leading-relaxed">
+                        ${optText}
+                    </span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // จัดการปุ่ม ย้อนกลับ / ถัดไป / ส่งข้อสอบ
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === total - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+
+            renderNavigator();
+        }
+
+        // บันทึกคำตอบเมื่อผู้ใช้คลิกเลือก
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentSubject.questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestionIndex = index;
+            renderQuestion();
+        }
+
+        // สร้างตารางนำทางข้อสอบ (Question Navigator)
+        function renderNavigator() {
+            const nav = document.getElementById('question-navigator');
+            nav.innerHTML = '';
+
+            currentSubject.questions.forEach((_, idx) => {
+                const isAnswered = userAnswers[idx] !== null;
+                const isCurrent = idx === currentQuestionIndex;
+                
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.onclick = () => jumpToQuestion(idx);
+
+                let baseClass = 'h-10 rounded-xl font-bold text-sm transition flex items-center justify-center ';
+                if (isAnswered) {
+                    baseClass += 'bg-navy-900 text-white ';
+                } else {
+                    baseClass += 'bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 ';
+                }
+                if (isCurrent) {
+                    baseClass += 'ring-2 ring-gold-500 ring-offset-2 ';
+                }
+
+                btn.className = baseClass;
+                nav.appendChild(btn);
+            });
+        }
+
+        // 5. ระบบ Modal ยืนยัน (แทนที่ window.confirm)
+        function openSubmitModal() {
+            const unanswered = userAnswers.filter(ans => ans === null).length;
+            const modal = document.getElementById('custom-modal');
+            const title = document.getElementById('modal-title');
+            const msg = document.getElementById('modal-message');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            title.textContent = 'ยืนยันการส่งกระดาษคำตอบ';
+            if (unanswered > 0) {
+                msg.innerHTML = `คุณยังไม่ได้ทำข้อสอบอีก <strong class="text-red-600">${unanswered} ข้อ</strong> ต้องการส่งคำตอบและดูผลคะแนนทันทีหรือไม่?`;
+            } else {
+                msg.textContent = 'คุณทำข้อสอบครบทุกข้อแล้ว ยืนยันการส่งคำตอบเพื่อตรวจคะแนนและดูเฉลยละเอียดหรือไม่?';
+            }
+
+            confirmBtn.onclick = () => {
+                closeModal();
+                finishQuiz();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function confirmReturnHome() {
+            const isQuizActive = !document.getElementById('view-quiz').classList.contains('hidden');
+            if (!isQuizActive) {
+                showHomeView();
+                return;
+            }
+
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = 'ออกจากห้องสอบ?';
+            document.getElementById('modal-message').textContent = 'ข้อมูลการทำข้อสอบในรอบนี้จะไม่ถูกบันทึก คุณต้องการกลับสู่หน้าหลักหรือไม่?';
+            document.getElementById('modal-confirm-btn').onclick = () => {
+                closeModal();
+                showHomeView();
+            };
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function showHomeView() {
+            clearInterval(timerInterval);
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retryCurrentSubject() {
+            if (currentSubject) {
+                startSubject(currentSubject.id);
+            }
+        }
+
+        // 6. ประมวลผลคะแนนและแสดงหน้าเฉลยละเอียด
+        function finishQuiz() {
+            clearInterval(timerInterval);
+
+            const total = currentSubject.questions.length;
+            let score = 0;
+
+            currentSubject.questions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    score++;
+                }
+            });
+
+            const percentage = Math.round((score / total) * 100);
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+
+            // อัปเดตข้อมูลบนการ์ดสรุปผล
+            document.getElementById('result-subject-title').textContent = currentSubject.title;
+            document.getElementById('result-score').textContent = `${score} / ${total}`;
+            document.getElementById('result-percent').textContent = `${percentage}%`;
+            document.getElementById('result-time').textContent = `${mins}:${secs}`;
+
+            // ข้อความประเมินผลตามเกณฑ์คะแนน
+            let evalMsg = '';
+            if (percentage >= 80) {
+                evalMsg = 'ประเมินผล: ยอดเยี่ยมมาก! ความรู้ของคุณอยู่ในเกณฑ์พร้อมสอบแข่งขันเข้าเตรียมทหาร';
+            } else if (percentage >= 60) {
+                evalMsg = 'ประเมินผล: อยู่ในเกณฑ์ดี ทบทวนจุดที่ผิดพลาดอีกเล็กน้อยจะทำคะแนนได้สูงขึ้น';
+            } else {
+                evalMsg = 'ประเมินผล: ควรทบทวนเนื้อหาพื้นฐานและฝึกทำโจทย์เพิ่มเติม ศึกษาวิธีทำด้านล่างได้เลยครับ';
+            }
+            document.getElementById('result-evaluation-text').textContent = evalMsg;
+
+            // สร้างรายการเฉลยละเอียดทีละข้อ
+            renderDetailedExplanations();
+
+            // สลับหน้าจอไปยังหน้าผลลัพธ์
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderDetailedExplanations() {
+            const container = document.getElementById('explanations-container');
+            container.innerHTML = '';
+            const thaiLabels = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            currentSubject.questions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correctIndex;
+                const isUnanswered = userAns === null;
+
+                // กำหนดสไตล์ตามสถานะ ถูก / ผิด / ไม่ได้ตอบ
+                let statusBadge = '';
+                let borderClass = '';
+                if (isCorrect) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ตอบถูกต้อง</span>`;
+                    borderClass = 'border-emerald-200';
+                } else if (isUnanswered) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ไม่ได้เลือกคำตอบ</span>`;
+                    borderClass = 'border-amber-200';
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> ตอบผิด</span>`;
+                    borderClass = 'border-red-200';
+                }
+
+                // สร้างรายการตัวเลือกพร้อมไฮไลต์คำตอบที่ถูกและที่เลือก
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    let optStyle = 'bg-slate-50 border-slate-200 text-slate-600';
+                    let tag = '';
+
+                    if (optIdx === q.correctIndex) {
+                        optStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                        tag = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-200/70 px-2 py-0.5 rounded shrink-0">เฉลยที่ถูกต้อง</span>`;
+                    } else if (optIdx === userAns && !isCorrect) {
+                        optStyle = 'bg-red-50 border-red-400 text-red-950';
+                        tag = `<span class="ml-auto text-xs font-bold text-red-700 bg-red-200/70 px-2 py-0.5 rounded shrink-0">คำตอบที่คุณเลือก</span>`;
+                    }
+
+                    optionsHtml += `
+                        <div class="p-3 rounded-xl border ${optStyle} flex items-center gap-3 text-sm">
+                            <span class="font-bold">${thaiLabels[optIdx]}</span>
+                            <span class="flex-grow">${opt}</span>
+                            ${tag}
+                        </div>
+                    `;
+                });
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-6 shadow-sm border-2 ${borderClass} space-y-4`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-navy-900 text-white text-xs font-bold">ข้อที่ ${idx + 1}</span>
+                            <span class="text-xs font-medium text-slate-500">${q.topic}</span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+
+                    <div class="text-base font-bold text-slate-800 leading-relaxed whitespace-pre-line">
+                        ${q.question}
+                    </div>
+
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+
+                    <!-- กล่องแสดงวิธีทำและคำอธิบายอย่างละเอียด -->
+                    <div class="bg-slate-900 text-slate-100 rounded-xl p-4 sm:p-5 border-l-4 border-gold-500 mt-4">
+                        <div class="text-gold-400 font-bold text-sm mb-2 flex items-center gap-1.5">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            วิธีทำและคำอธิบายอย่างละเอียด:
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line font-sans">
+${q.explanation}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
